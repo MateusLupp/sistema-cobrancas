@@ -18,7 +18,7 @@ const lerSenha=()=>{try{return localStorage.getItem("senha")||""}catch(e){return
 let senha=lerSenha();
 async function api(method,path,body){
   const r=await fetch(path,{method,headers:{"x-senha":senha,"content-type":"application/json"},body:body?JSON.stringify(body):undefined});
-  if(r.status===401){mostrarLogin(true);throw new Error("401")}
+  if(r.status===401){sair(true);throw new Error("401")}
   if(!r.ok)throw new Error(await r.text());
   return r.json();
 }
@@ -32,13 +32,12 @@ async function carregar(){
   try{
     const d=await api("GET","/api/dados");
     clientes=d.clientes||[];cfg={...cfg,...(d.config||{})};loaded=true;
-    $("login").hidden=true;$("app").hidden=false;
     fillCfg();route();render();
-  }catch(e){if(e.message!=="401"){$("login").hidden=true;$("app").hidden=false;setStatus("Não foi possível carregar os dados. Verifique a internet.")}}
+  }catch(e){if(e.message!=="401")setStatus("Não foi possível carregar os dados. Verifique a internet.")}
 }
-function mostrarLogin(erro){$("app").hidden=true;$("login").hidden=false;$("loginErr").hidden=!erro;$("senha").focus()}
-$("loginForm").addEventListener("submit",e=>{e.preventDefault();senha=$("senha").value;try{localStorage.setItem("senha",senha)}catch(_){}carregar()});
-$("sair").addEventListener("click",e=>{e.preventDefault();try{localStorage.removeItem("senha")}catch(_){}senha="";mostrarLogin(false)});
+function sair(erro){try{localStorage.removeItem("senha")}catch(_){}location.replace("/login.html"+(erro?"?erro=1":""))}
+$("sair").addEventListener("click",e=>{e.preventDefault();sair(false)});
+$("sair2").addEventListener("click",()=>sair(false));
 
 // ---------- regras ----------
 const mk=(y,m)=>`${y}-${pad(m+1)}`;
@@ -190,5 +189,5 @@ $("nAtivar").onclick=async()=>{
 $("nTeste").onclick=async()=>{try{const r=await api("POST","/api/notificacoes?teste=1");nMsg(r.enviados?`Teste enviado para ${r.enviados} aparelho(s).`:"Nenhum aparelho ativado ainda.")}catch(e){nMsg("Não deu para enviar o teste.")}};
 
 // ---------- início ----------
-if(senha)carregar();else mostrarLogin(false);
+route();if(senha)carregar();else sair(false);
 }
