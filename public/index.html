@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cobrança dos sites</title>
+<meta name="theme-color" content="#0b6b5f">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cobrança">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a small billing tool Mateus opens every few days, white background as he asked
+   IDEA a carnê / payment calendar: the month as a ruler with each client pinned on their due day
+   PICTURE on the dashboard, the year's received bars, plus the month ruler of due days
+   COLOUR pure white ground, near-black ink, deep teal (Pix) lead, WhatsApp green for send, coral late, amber today
+   TYPE Space Grotesk 700 + Inter
+   LAYOUT laptop: slim left menu + page; phone: menu becomes a top tab row, content stacked */
+:root{color-scheme:light;--bg:#ffffff;--ink:#10201d;--mute:#5d6b68;--line:#e3e9e7;--panel:#f4f8f7;--lead:#0b6b5f;--lead-soft:#e3f1ee;--wa:#128c4a;--late:#c8401c;--today:#b97800}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+nav{border-right:1px solid var(--line);padding:28px 14px;position:sticky;top:0;height:100vh;padding-left:max(14px,env(safe-area-inset-left,0px))}
+.brand{font:700 20px/1.1 "Space Grotesk",sans-serif;letter-spacing:-.02em;padding:0 10px 22px}
+.brand span{display:block;font:500 13px Inter;color:var(--mute);letter-spacing:0;margin-top:4px}
+nav a{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500;margin-bottom:2px;white-space:nowrap}
+nav a:hover{background:var(--panel)}
+nav a.on{background:var(--lead-soft);color:var(--lead);font-weight:600}
+nav svg{width:18px;height:18px;flex:none}
+nav .badge{margin-left:auto;background:var(--late);color:#fff;font-size:12px;font-weight:600;border-radius:99px;padding:0 7px}
+main{padding-block:32px 48px;padding-left:max(4vw,16px);padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.page{max-width:1080px}
+h1{font:700 clamp(28px,3.6vw,40px)/1.05 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin:0}
+h2{font:700 19px/1.2 "Space Grotesk",Inter,sans-serif;margin:0 0 14px}
+.sub{color:var(--mute);margin:6px 0 0}
+.phead{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:24px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.kpi small{color:var(--mute);font-size:14px}
+.kpi strong{display:block;font:700 clamp(24px,2.6vw,32px)/1.15 "Space Grotesk",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums;margin-top:4px}
+.kpi em{font-style:normal;font-size:13px;color:var(--mute)}
+.kpi.lead{background:var(--lead);border-color:var(--lead);color:#fff}.kpi.lead small,.kpi.lead em{color:#cfe9e4}
+.kpi.late strong{color:var(--late)}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.chart{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:end;height:220px;padding-top:22px}
+.col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px}
+.bar{width:100%;max-width:38px;border-radius:6px 6px 2px 2px;background:var(--lead);position:relative;min-height:2px}
+.bar.fut{background:var(--line)}
+.bar.cur{background:var(--lead);box-shadow:0 0 0 3px var(--lead-soft)}
+.bar b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;padding-bottom:3px;white-space:nowrap;color:var(--ink)}
+.col span{font-size:13px;color:var(--mute)}
+.col.cur span{color:var(--lead);font-weight:600}
+.ruler{overflow-x:auto;margin-top:4px}
+.days{display:grid;grid-template-columns:repeat(var(--n),minmax(20px,1fr));min-width:calc(var(--n)*22px)}
+.day{border-left:1px solid var(--line);height:92px;position:relative;font-size:12px;color:var(--mute);text-align:center;padding-top:70px;font-variant-numeric:tabular-nums}
+.day.wk{background:var(--panel)}
+.day.now{color:var(--today);font-weight:700}
+.day.now::after{content:"";position:absolute;top:0;bottom:22px;left:-1px;border-left:2px solid var(--today)}
+.pin{position:absolute;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:var(--lead);color:#fff;font:700 11px/16px Inter;text-align:center;border:2px solid #fff}
+.pin.late{background:var(--late)}.pin.today{background:var(--today)}.pin.paid{background:#fff;color:var(--lead);border-color:var(--lead)}.pin.none{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.mini{list-style:none;margin:0;padding:0}
+.mini li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.mini li:last-child{border-bottom:0}
+.mini .t{font-size:13px;font-weight:600;white-space:nowrap}
+button,.btn{font:600 15px Inter,sans-serif;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+button:hover,.btn:hover{border-color:#b9c6c3}
+:focus-visible{outline:2px solid var(--lead);outline-offset:2px}
+.icon{width:44px;padding:0;justify-content:center;font-size:18px}
+.primary{background:var(--lead);border-color:var(--lead);color:#fff}
+.wa{background:var(--wa);border-color:var(--wa);color:#fff}
+.month{display:flex;align-items:center;gap:6px}
+.month b{min-width:9.5em;text-align:center;font-weight:600}
+.list{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;padding:16px 0;border-bottom:1px solid var(--line);align-items:center}
+.who b{font-size:17px;font-weight:600}
+.meta{color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:2px}
+.meta span{white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;margin-left:8px;vertical-align:2px;white-space:nowrap;background:var(--lead-soft);color:var(--lead)}
+.tag.late{background:#fbe7e1;color:var(--late)}.tag.today{background:#fbf0d6;color:#8a5a00}.tag.none{background:var(--panel);color:var(--mute)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.sumline{display:flex;gap:8px 24px;flex-wrap:wrap;color:var(--mute);margin-bottom:14px;font-size:15px}
+.sumline b{color:var(--ink)}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.panel{background:var(--panel);border-radius:14px;padding:18px 20px;margin-bottom:18px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input,textarea{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:170px;resize:vertical;line-height:1.45}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 12px}
+.form .w2{grid-column:span 2}
+.formacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.cfg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.phone{background:#e9efe6;border-radius:18px;padding:18px}
+.bubble{white-space:pre-wrap;background:#d9fdd3;border-radius:12px 12px 2px 12px;padding:12px 14px;font-size:15px;overflow-wrap:anywhere;margin-left:12%;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.note{padding:12px 14px;border-radius:10px;background:#fbf0d6;font-size:14px;margin-bottom:16px}
+.saved{font-size:14px;color:var(--lead);font-weight:600}
+.login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login form{width:100%;max-width:360px}
+.login h1{margin-bottom:6px}
+.err{color:var(--late);font-size:14px;margin-top:8px}
+.notif{margin-top:28px}
+.empty{padding:24px 0;color:var(--mute)}
+.danger{color:var(--late)}
+@media(max-width:980px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.cfg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.app{grid-template-columns:minmax(0,1fr)}nav{position:sticky;top:0;height:auto;z-index:5;background:#fff;border-right:0;border-bottom:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-left,0px)) 8px;padding-top:calc(10px + env(safe-area-inset-top,0px));display:flex;gap:4px;overflow-x:auto}.brand{display:none}nav a{margin:0;padding:9px 12px}main{padding-top:22px}.form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}.acts{justify-content:flex-start}.kpi{padding:14px}.form{grid-template-columns:minmax(0,1fr)}.form .w2{grid-column:auto}.chart{gap:4px}.bar b{display:none}th.hm,td.hm{display:none}}
+</style>
+</head>
+<body>
+
+
+<div class="login" id="login" hidden>
+  <form id="loginForm">
+    <h1>Cobrança dos sites</h1>
+    <p class="sub">Digite a senha que você configurou no Netlify.</p>
+    <label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required>
+    <div class="formacts"><button class="primary" type="submit">Entrar</button></div>
+    <p class="err" id="loginErr" hidden>Senha incorreta.</p>
+  </form>
+</div>
+<div class="app" id="app" hidden>
+<nav>
+  <div class="brand">Cobrança dos sites<span>Hospedagem e manutenção</span></div>
+  <a href="#painel" data-p="painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Painel</a>
+  <a href="#cobrancas" data-p="cobrancas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Cobranças<span class="badge" id="navBadge" hidden></span></a>
+  <a href="#clientes" data-p="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .8 3.2 2.6 3.5 5.2"/></svg>Clientes</a>
+  <a href="#pix" data-p="pix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.5 21.5 12 12 21.5 2.5 12z"/><path d="M8 12h8"/></svg>Pix e mensagem</a>
+  <a href="#" id="sair" style="margin-top:18px;color:var(--mute)">Sair</a>
+</nav>
+<main>
+  <div id="status"></div>
+
+  <section class="page" id="p-painel">
+    <div class="phead"><div><h1>Painel</h1><p class="sub" id="pSub">—</p></div></div>
+    <div class="kpis">
+      <div class="kpi lead"><small>Recebido no mês</small><strong id="kMes">R$ 0</strong><em id="kMesSub">—</em></div>
+      <div class="kpi"><small>A receber no mês</small><strong id="kPend">R$ 0</strong><em id="kPendSub">—</em></div>
+      <div class="kpi"><small>Recebido no ano</small><strong id="kAno">R$ 0</strong><em id="kAnoSub">—</em></div>
+      <div class="kpi late"><small>Atrasados</small><strong id="kLate">0</strong><em id="kLateSub">—</em></div>
+    </div>
+    <div class="card"><h2 id="chartTitle">Recebido por mês</h2><div class="chart" id="chart"></div></div>
+    <div class="grid2">
+      <div class="card"><h2>Vencimentos do mês</h2><div class="ruler"><div class="days" id="days"></div></div>
+        <div class="legend"><span><i style="background:var(--today)"></i>Hoje</span><span><i style="background:var(--late)"></i>Atrasado</span><span><i style="background:var(--lead)"></i>Em aberto</span><span><i style="border:2px solid var(--lead)"></i>Pago</span></div></div>
+      <div class="card"><h2>Cobrar agora</h2><ul class="mini" id="agora"></ul><a class="btn" href="#cobrancas" style="margin-top:12px">Ver todas as cobranças</a></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-cobrancas" hidden>
+    <div class="phead"><div><h1>Cobranças</h1><p class="sub">Toque em “Cobrar no WhatsApp”, confira a mensagem e envie.</p></div>
+      <div class="month"><button class="icon" id="prev" aria-label="Mês anterior">‹</button><b id="mlabel">—</b><button class="icon" id="next" aria-label="Próximo mês">›</button></div></div>
+    <div class="sumline" id="sumline"></div>
+    <div class="list" id="list"><p class="empty">Carregando…</p></div>
+  </section>
+
+  <section class="page" id="p-clientes" hidden>
+    <div class="phead"><div><h1>Clientes</h1><p class="sub" id="cliSub">—</p></div><button class="primary" id="addBtn">+ Novo cliente</button></div>
+    <div class="panel" id="editor" hidden>
+      <h2 id="edTitle">Novo cliente</h2>
+      <form id="edForm" class="form">
+        <div class="w2"><label for="fNome">Nome</label><input id="fNome" required autocomplete="off"></div>
+        <div class="w2"><label for="fTel">WhatsApp (com DDD)</label><input id="fTel" inputmode="tel" placeholder="31 99999-9999"></div>
+        <div><label for="fDia">Dia do vencimento</label><input id="fDia" type="number" min="1" max="31" inputmode="numeric"></div>
+        <div><label for="fValor">Mensalidade (R$)</label><input id="fValor" type="number" min="0" step="0.01" inputmode="decimal"></div>
+        <div class="w2"><label for="fSite">Site (opcional)</label><input id="fSite" autocomplete="off" placeholder="exemplo.com.br"></div>
+        <div class="formacts" style="grid-column:1/-1">
+          <button class="primary" type="submit">Salvar</button><button type="button" id="edCancel">Cancelar</button>
+          <button type="button" id="edDel" class="danger" hidden>Excluir cliente</button>
+        </div>
+      </form>
+    </div>
+    <div class="tbl"><table><thead><tr><th>Cliente</th><th class="hm">WhatsApp</th><th>Dia</th><th>Valor</th><th></th></tr></thead><tbody id="cliBody"></tbody></table></div>
+  </section>
+
+  <section class="page" id="p-pix" hidden>
+    <div class="phead"><div><h1>Pix e mensagem</h1><p class="sub">O texto que vai para cada cliente no WhatsApp.</p></div></div>
+    <div class="cfg">
+      <form id="cfgForm">
+        <label for="cPix" style="margin-top:0">Chave Pix</label><input id="cPix" autocomplete="off" placeholder="CPF, e-mail, telefone ou chave aleatória">
+        <label for="cNome">Nome que aparece no Pix</label><input id="cNome" autocomplete="off">
+        <label for="cMsg">Mensagem</label><textarea id="cMsg"></textarea>
+        <p class="hint">Use {nome}, {valor}, {vencimento}, {mes}, {pix} e {recebedor}: o app troca pelos dados de cada cliente.</p>
+        <div class="formacts"><button class="primary" type="submit">Salvar</button><button type="button" id="cReset">Voltar ao texto padrão</button><span class="saved" id="cfgSaved" hidden>Salvo</span></div>
+      </form>
+      <div><label style="margin-top:0">Como chega para o cliente</label><div class="phone"><div class="bubble" id="preview"></div></div>
+        <div class="panel notif">
+          <h2>Notificações no celular</h2>
+          <p class="hint" style="margin:0 0 12px">Todo dia às 8h você recebe quem vence hoje, nos próximos 2 dias ou está atrasado. Ative em cada aparelho.</p>
+          <p class="hint" id="iosHint" hidden style="margin:0 0 12px">No iPhone: abra no Safari, toque em Compartilhar e em “Adicionar à Tela de Início”. Depois abra pelo ícone e ative aqui.</p>
+          <div class="formacts" style="margin-top:0"><button class="primary" type="button" id="nAtivar">Ativar neste aparelho</button><button type="button" id="nTeste">Enviar teste</button></div>
+          <p class="hint" id="nStatus"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

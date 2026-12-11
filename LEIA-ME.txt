@@ -1,0 +1,42 @@
+COBRANÇA DOS SITES — como colocar no Netlify
+
+O que tem aqui
+- public/            o app (painel, cobranças, clientes, Pix e mensagem)
+- netlify/functions/ guarda os dados e manda a notificação todo dia às 8h
+- lib/               regras usadas pelas funções
+- package.json, netlify.toml  configuração do Netlify
+
+Já vem com: Andressa Castro, Verbo, Yara Freitas e Fernanda Oliveira (R$ 40 cada)
+e a chave Pix contato@alvocriativo.com. Falta só o WhatsApp e o dia de cada um.
+
+1. SUBIR NO GITHUB
+   O arrastar-e-soltar do Netlify não roda as funções, então vai pelo GitHub.
+   - Em github.com, crie um repositório novo (pode ser Privado), ex.: cobranca-sites
+   - Clique em "uploading an existing file" e arraste TODO o conteúdo desta pasta
+     (as pastas public, netlify, lib e os arquivos package.json e netlify.toml)
+   - Clique em "Commit changes"
+
+2. CRIAR O SITE NO NETLIFY
+   - app.netlify.com > Add new project > Import an existing project > GitHub
+   - Escolha o repositório cobranca-sites e clique em Deploy (não precisa mudar nada)
+
+3. CRIAR SUA SENHA
+   - No site do Netlify: Project configuration > Environment variables > Add a variable
+   - Key: APP_SENHA   Value: a senha que você quiser
+   - Depois: Deploys > Trigger deploy > Deploy project
+   Sem essa senha o app não abre (ela protege os dados dos clientes).
+
+4. ATIVAR AS NOTIFICAÇÕES
+   Android (Chrome): abra o link do site, entre com a senha, vá em
+     "Pix e mensagem" > "Ativar neste aparelho" > Permitir. Toque em "Enviar teste".
+   iPhone (iOS 16.4 ou mais novo): abra o link no SAFARI > botão Compartilhar >
+     "Adicionar à Tela de Início". Abra o app PELO ÍCONE, entre com a senha e
+     faça o mesmo: "Ativar neste aparelho" > Permitir > "Enviar teste".
+   Computador: funciona também, pelo Chrome ou Edge.
+
+Como funciona o aviso
+- Todo dia às 8h (Brasília) o Netlify confere os vencimentos e manda uma
+  notificação dizendo quem vence hoje, nos próximos 2 dias ou está atrasado.
+- Se ninguém estiver vencendo, não manda nada.
+- Tocando na notificação, abre a tela de Cobranças: é só tocar em
+  "Cobrar no WhatsApp", conferir a mensagem e enviar.
